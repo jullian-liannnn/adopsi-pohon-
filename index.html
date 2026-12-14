@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdopsiPohon — Punya pohon sendiri, panen buah segarnya</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --hijau:#2f7d32;--hijau-tua:#1b5e20;--hijau-muda:#e8f5e9;
+    --merah:#d32f2f;--krem:#fffaf0;--teks:#263238;--abu:#607d8b;
+    --card:#fff;--border:#dfe7df;--shadow:0 4px 16px rgba(27,94,32,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Segoe UI',system-ui,sans-serif;color:var(--teks);background:var(--krem);line-height:1.6}
+  a{text-decoration:none;color:inherit}
+  button{font-family:inherit}
+  .container{max-width:1100px;margin:auto;padding:0 20px}
+  section{padding:72px 0}
+  h2.judul{font-size:2rem;text-align:center;color:var(--hijau-tua);margin-bottom:8px}
+  p.sub{text-align:center;color:var(--abu);max-width:640px;margin:0 auto 40px}
+  [hidden]{display:none!important}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(255,250,240,.94);backdrop-filter:blur(8px);box-shadow:0 1px 8px rgba(0,0,0,.08)}
+  .nav-in{max-width:1100px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-size:1.4rem;font-weight:800;color:var(--hijau-tua)}
+  .menu{display:flex;gap:20px;align-items:center;list-style:none}
+  .menu a{font-weight:600;font-size:.95rem;padding:4px 2px;border-bottom:2px solid transparent}
+  .menu a:hover{color:var(--hijau)}
+  .menu a.aktif{color:var(--hijau);border-bottom-color:var(--hijau)}
+  .menu .badge{background:var(--merah);color:#fff;border-radius:999px;font-size:.7rem;padding:1px 7px;margin-left:4px}
+  .burger{display:none;background:none;border:none;font-size:1.7rem;cursor:pointer}
+
+  .auth{display:flex;align-items:center;gap:8px}
+  .auth img{width:32px;height:32px;border-radius:50%;border:2px solid var(--hijau)}
+  .auth .nm{font-size:.85rem;font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .info-login{background:#fff8e1;border:1px solid #ffe082;color:#6d4c00;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:.92rem}
+  .demo-tag{background:#fff3e0;color:#e65100;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px}
+  .muat{text-align:center;color:var(--abu);padding:50px 0;grid-column:1/-1}
+
+  .btn{display:inline-block;padding:12px 26px;border-radius:999px;font-weight:700;font-size:1rem;border:2px solid transparent;cursor:pointer;transition:.2s}
+  .btn-utama{background:var(--merah);color:#fff}
+  .btn-utama:hover{background:#b71c1c;transform:translateY(-2px)}
+  .btn-garis{background:transparent;color:#fff;border-color:#fff}
+  .btn-garis:hover{background:#fff;color:var(--hijau-tua)}
+  .btn-hijau{background:var(--hijau);color:#fff}
+  .btn-hijau:hover{background:var(--hijau-tua)}
+  .btn-kecil{padding:8px 16px;font-size:.9rem}
+  .btn-abu{background:#eceff1;color:var(--teks)}
+  .btn-abu:hover{background:#cfd8dc}
+  .btn:disabled{background:#b0bec5;cursor:not-allowed;transform:none}
+
+  /* Hero */
+  .hero{--foto:none;position:relative;min-height:100vh;display:flex;align-items:center;color:#fff;overflow:hidden;
+    background:linear-gradient(180deg,#87ceeb 0%,#cdeccf 55%,#7cb342 100%);background-image:var(--foto);background-size:cover;background-position:center}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,50,15,.78),rgba(10,50,15,.25) 70%);z-index:1}
+  .hero svg.kebun{position:absolute;inset:auto 0 0 0;width:100%;height:78%;z-index:0}
+  .hero-isi{position:relative;z-index:2;padding-top:80px}
+  .hero h1{font-size:clamp(3rem,8vw,5.5rem);line-height:1.05;font-weight:900;text-shadow:0 3px 14px rgba(0,0,0,.4)}
+  .hero h1 span{color:#ffd54f}
+  .tagline{font-size:clamp(1.1rem,2.6vw,1.6rem);margin:16px 0 32px;max-width:560px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .hero-btn{display:flex;gap:14px;flex-wrap:wrap}
+
+  .dua{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .kotak{background:var(--card);border-radius:18px;padding:32px;box-shadow:var(--shadow);border-top:6px solid var(--merah)}
+  .kotak.solusi{border-top-color:var(--hijau)}
+  .kotak .emo{font-size:2.4rem}
+  .kotak h3{margin:8px 0;font-size:1.4rem}
+  .kotak p{color:#455a64}
+  .bg-hijau{background:var(--hijau-muda)}
+  .tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .manfaat{background:var(--card);border-radius:18px;padding:30px 26px;text-align:center;box-shadow:var(--shadow);transition:.25s}
+  .manfaat:hover{transform:translateY(-6px)}
+  .manfaat .ikon{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:var(--hijau-muda);display:grid;place-items:center;font-size:2rem}
+  .manfaat h3{color:var(--hijau-tua);margin-bottom:6px}
+  .manfaat p{color:#455a64;font-size:.95rem}
+  .langkah{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:relative}
+  .langkah::before{content:"";position:absolute;top:44px;left:12%;right:12%;border-top:3px dashed #a5d6a7;z-index:0}
+  .step{position:relative;z-index:1;text-align:center}
+  .step .bulat{width:88px;height:88px;margin:0 auto 12px;background:var(--hijau);color:#fff;border-radius:50%;display:grid;place-items:center;font-size:2.3rem;box-shadow:0 6px 16px rgba(47,125,50,.35)}
+  .step .no{font-size:.8rem;font-weight:700;color:var(--merah);letter-spacing:1px}
+  .step h3{margin:2px 0 4px}
+  .step p{font-size:.92rem;color:var(--abu)}
+  .target{background:linear-gradient(135deg,var(--hijau-tua),var(--hijau));color:#fff}
+  .target h2.judul{color:#fff}
+  .target p.sub{color:#c8e6c9}
+  .angka{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;text-align:center}
+  .angka .item{background:rgba(255,255,255,.12);border-radius:18px;padding:30px 16px}
+  .angka .nilai{font-size:3.2rem;font-weight:900;color:#ffd54f;line-height:1.1}
+  .angka .label{margin-top:6px}
+  .cta{text-align:center}
+  .cta h2{font-size:2rem;color:var(--hijau-tua);margin-bottom:10px}
+  .cta p{color:var(--abu);margin-bottom:24px}
+  .muncul{opacity:0;transform:translateY(30px);transition:.7s}
+  .muncul.tampil{opacity:1;transform:none}
+
+  /* Halaman dalam */
+  .halaman{padding-top:96px;padding-bottom:60px;min-height:80vh}
+  .halaman h1{font-size:2rem;color:var(--hijau-tua)}
+  .halaman .lead{color:var(--abu);margin-bottom:22px}
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);padding:14px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:20px}
+  .tabs{display:flex;gap:6px}
+  .tab{padding:8px 18px;border-radius:999px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:600}
+  .tab.aktif{background:var(--hijau);color:#fff;border-color:var(--hijau)}
+  .bar input,.bar select,.form input,.form select,.form textarea{padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:1rem;font-family:inherit;background:#fff;color:var(--teks)}
+  .bar input{flex:1;min-width:160px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+  .card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:.2s;position:relative}
+  .card:hover{transform:translateY(-4px)}
+  .foto{font-size:4.6rem;text-align:center;padding:26px 0;background:linear-gradient(180deg,#e3f2e5,#c8e6c9);cursor:pointer}
+  .tag{position:absolute;top:10px;left:10px;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--hijau);color:#fff}
+  .tag.bibit{background:#ef6c00}
+  .info{padding:14px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .info small{color:var(--abu)}
+  .info h3{font-size:1.05rem}
+  .harga{color:var(--hijau-tua);font-weight:800;font-size:1.15rem}
+  .meta{font-size:.85rem;color:var(--abu)}
+  .slot.sedikit{color:var(--merah);font-weight:600}
+  .aksi{margin-top:auto;display:flex;gap:8px;padding-top:8px}
+  .aksi .btn{flex:1;padding:9px 8px;font-size:.9rem}
+  .kosong{grid-column:1/-1;text-align:center;color:var(--abu);padding:50px 0}
+
+  .form{background:var(--card);border-radius:16px;padding:26px;box-shadow:var(--shadow)}
+  .form label.l{display:block;margin:14px 0 5px;font-size:.9rem;color:var(--abu);font-weight:600}
+  .form input,.form select,.form textarea{width:100%}
+  .seg{display:flex;gap:10px;flex-wrap:wrap}
+  .seg label{flex:1;min-width:150px;border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;font-weight:600;text-align:center}
+  .seg input{display:none}
+  .seg label.on{border-color:var(--hijau);background:var(--hijau-muda);color:var(--hijau-tua)}
+  .dua-kol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .layout-adopsi{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
+  .ringkas{background:var(--hijau-muda);border-radius:12px;padding:16px;margin:16px 0}
+  .ringkas .r{display:flex;justify-content:space-between;font-size:.95rem;margin:3px 0}
+  .ringkas .r.t{font-size:1.15rem;font-weight:800;border-top:1px dashed #a5d6a7;padding-top:8px;margin-top:8px}
+  .previu{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;position:sticky;top:90px}
+  .previu .foto{cursor:default;font-size:6rem}
+  .previu .isi{padding:18px}
+  .previu p{color:var(--abu);font-size:.92rem;margin-top:6px}
+
+  .tabel{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);font-size:.92rem}
+  .tabel th,.tabel td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+  .tabel th{background:var(--hijau-muda);color:var(--hijau-tua)}
+  .tabel .stok{display:inline-flex;gap:6px;align-items:center}
+  .tabel .stok button{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer}
+  .scroll-x{overflow-x:auto}
+
+  .pohonku{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+  .kartu-saya{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+  .kartu-saya .atas{display:flex;gap:14px;align-items:center}
+  .kartu-saya .em{font-size:3rem;background:var(--hijau-muda);border-radius:14px;width:70px;height:70px;display:grid;place-items:center}
+  .kode{font-family:monospace;color:var(--abu);font-size:.85rem}
+  .progres{height:10px;background:#e0e0e0;border-radius:999px;margin:12px 0 4px;overflow:hidden}
+  .progres i{display:block;height:100%;background:linear-gradient(90deg,#66bb6a,#2e7d32);border-radius:999px;transition:width .5s}
+  .linimasa{list-style:none;margin:10px 0;max-height:150px;overflow:auto;border-left:3px solid #a5d6a7;padding-left:12px}
+  .linimasa li{margin:6px 0;font-size:.88rem}
+  .linimasa b{color:var(--hijau-tua)}
+  .status{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:999px;background:#fff3e0;color:#e65100}
+  .status.ok{background:#e8f5e9;color:#1b5e20}
+  h2.sec{margin:28px 0 12px;color:var(--hijau-tua);font-size:1.3rem}
+
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.95);background:#fff;border-radius:16px;padding:26px;width:440px;max-width:92%;max-height:90vh;overflow:auto;z-index:100;opacity:0;pointer-events:none;transition:.25s}
+  .modal.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .modal h2{margin-bottom:8px;color:var(--hijau-tua)}
+  .modal .besar{font-size:5rem;text-align:center;background:var(--hijau-muda);border-radius:14px;padding:14px;margin-bottom:12px}
+  .modal p{color:#455a64;margin:8px 0}
+  .qr{display:flex;justify-content:center;margin:14px 0}
+  .tengah{text-align:center}
+  .modal.lebar{width:760px}
+  .qrgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 18px}
+  .qrgrid figure{text-align:center}
+  .qrgrid img{width:100%;height:auto;border:1px solid var(--border);border-radius:10px;background:#fff}
+  .qrgrid figcaption{font-size:.85rem;color:var(--abu);margin-top:4px}
+  @media(max-width:600px){.qrgrid{grid-template-columns:1fr;max-width:240px;margin-left:auto;margin-right:auto}}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#111827;color:#fff;padding:12px 22px;border-radius:999px;transition:.3s;z-index:200;max-width:90%}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  footer{background:#10321a;color:#a5d6a7;text-align:center;padding:26px;font-size:.9rem}
+
+  @media(max-width:860px){
+    .tiga,.angka,.dua,.layout-adopsi,.dua-kol{grid-template-columns:1fr}
+    .previu{position:static}
+    .langkah{grid-template-columns:1fr 1fr}
+    .langkah::before{display:none}
+    .burger{display:block}
+    .menu{position:absolute;top:100%;left:0;right:0;background:var(--krem);flex-direction:column;padding:18px;gap:14px;display:none;box-shadow:0 8px 12px rgba(0,0,0,.08)}
+    .menu.buka{display:flex}
+  }
+  @media(max-width:480px){.langkah{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.muncul{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a href="#beranda" class="brand">🌳 AdopsiPohon</a>
+    <button class="burger" id="burger" aria-label="Buka menu">☰</button>
+    <ul class="menu" id="menu">
+      <li><a href="#beranda" data-v="beranda">Beranda</a></li>
+      <li><a href="#katalog" data-v="katalog">Katalog</a></li>
+      <li><a href="#adopsi" data-v="adopsi">Adopsi</a></li>
+      <li><a href="#pohonku" data-v="pohonku">Pohon Saya<span class="badge" id="nSaya" hidden>0</span></a></li>
+      <li id="menuKelola" hidden><a href="#kelola" data-v="kelola">Kelola Produk</a></li>
+      <li class="auth" id="authBox"></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ================= BERANDA ================= -->
+<div id="v-beranda" class="view">
+  <header class="hero">
+    <svg class="kebun" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 330 Q300 230 600 320 T1200 290 V600 H0Z" fill="#9ccc65"/>
+      <path d="M0 400 Q350 320 700 400 T1200 380 V600 H0Z" fill="#7cb342"/>
+      <path d="M0 480 Q400 430 800 490 T1200 470 V600 H0Z" fill="#558b2f"/>
+      <g id="pohon">
+        <rect x="-9" y="40" width="18" height="70" rx="4" fill="#6d4c41"/>
+        <circle cx="0" cy="10" r="58" fill="#2e7d32"/>
+        <circle cx="-34" cy="30" r="38" fill="#388e3c"/>
+        <circle cx="36" cy="28" r="40" fill="#388e3c"/>
+        <circle cx="-22" cy="-4" r="9" fill="#e53935"/><circle cx="26" cy="6" r="9" fill="#e53935"/>
+        <circle cx="4" cy="30" r="9" fill="#e53935"/><circle cx="-44" cy="34" r="8" fill="#e53935"/>
+        <circle cx="50" cy="38" r="8" fill="#e53935"/>
+      </g>
+      <use href="#pohon" transform="translate(820 360) scale(1.1)"/>
+      <use href="#pohon" transform="translate(1040 420) scale(1.35)"/>
+      <use href="#pohon" transform="translate(600 420) scale(.9)"/>
+      <use href="#pohon" transform="translate(360 470) scale(1.5)"/>
+      <use href="#pohon" transform="translate(150 430) scale(1.15)"/>
+      <circle cx="1020" cy="90" r="46" fill="#fff59d" opacity=".9"/>
+    </svg>
+    <div class="container hero-isi">
+      <h1>Adopsi<span>Pohon</span></h1>
+      <p class="tagline">Punya pohon sendiri, panen buah segarnya.</p>
+      <div class="hero-btn">
+        <a href="#katalog" class="btn btn-utama">Lihat Katalog Pohon</a>
+        <a href="#adopsi" class="btn btn-garis">Adopsi Sekarang</a>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <h2 class="judul muncul">Kenapa AdopsiPohon?</h2>
+      <p class="sub muncul">Ada jarak antara petani yang menanam dan orang kota yang ingin buah segar. Kami menjembataninya.</p>
+      <div class="dua">
+        <div class="kotak muncul"><div class="emo">😟</div><h3>Masalah</h3>
+          <p>Orang kota ingin buah segar yang jelas asal-usulnya. Di sisi lain, petani tidak punya modal dan akses pasar. Pembeli biasa pun tidak tahu dari mana buahnya berasal.</p></div>
+        <div class="kotak solusi muncul"><div class="emo">🌱</div><h3>Solusi</h3>
+          <p>Adopsi satu pohon dari petani mitra, pantau fotonya setiap bulan, lalu terima buahnya saat panen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-hijau">
+    <div class="container">
+      <h2 class="judul muncul">Tiga Manfaat Utama</h2>
+      <p class="sub muncul">Transparan untuk Anda, adil untuk petani.</p>
+      <div class="tiga">
+        <div class="manfaat muncul"><div class="ikon">📷</div><h3>Transparan</h3><p>Foto dan QR Code di setiap pohon, sehingga Anda tahu persis dari mana buah Anda berasal.</p></div>
+        <div class="manfaat muncul"><div class="ikon">🍎</div><h3>Segar</h3><p>Buah dipanen tepat waktu lalu langsung dikirim ke rumah Anda.</p></div>
+        <div class="manfaat muncul"><div class="ikon">🤝</div><h3>Mendukung Petani</h3><p>Komisi platform hanya 15%. Sisanya untuk petani mitra.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="judul muncul">Cara Kerja</h2>
+      <p class="sub muncul">Empat langkah sederhana dari memilih pohon sampai buah tiba di rumah.</p>
+      <div class="langkah">
+        <div class="step muncul"><div class="bulat">🔍</div><div class="no">LANGKAH 1</div><h3>Pilih Pohon</h3><p>Telusuri katalog dan pilih pohon favorit Anda.</p></div>
+        <div class="step muncul"><div class="bulat">🌳</div><div class="no">LANGKAH 2</div><h3>Adopsi</h3><p>Lakukan pembayaran dan pohon resmi menjadi milik Anda.</p></div>
+        <div class="step muncul"><div class="bulat">📱</div><div class="no">LANGKAH 3</div><h3>Pantau</h3><p>Terima foto perkembangan pohon setiap bulan.</p></div>
+        <div class="step muncul"><div class="bulat">📦</div><div class="no">LANGKAH 4</div><h3>Panen</h3><p>Buah segar dipanen dan dikirim langsung ke Anda.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="target">
+    <div class="container">
+      <h2 class="judul muncul">Target Kami</h2>
+      <p class="sub muncul">Tolok ukur keberhasilan tahap pilot.</p>
+      <div class="angka">
+        <div class="item muncul"><div class="nilai"><span data-hitung="20" data-desimal="0">0</span></div><div class="label">Pohon pilot</div></div>
+        <div class="item muncul"><div class="nilai">≥ <span data-hitung="4.5" data-desimal="1">0</span><small style="font-size:1.3rem"> / 5</small></div><div class="label">Kepuasan pelanggan</div></div>
+        <div class="item muncul"><div class="nilai">≥ <span data-hitung="90" data-desimal="0">0</span>%</div><div class="label">Panen tepat waktu</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container muncul">
+      <h2>Siap punya pohon sendiri?</h2>
+      <p>Mulai adopsi hari ini dan nikmati buah segar dengan asal-usul yang jelas.</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a href="#katalog" class="btn btn-hijau">Lihat Katalog Pohon</a>
+        <a href="#adopsi" class="btn btn-utama">Adopsi Sekarang</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= KATALOG ================= -->
+<div id="v-katalog" class="view" hidden>
+  <div class="container halaman">
+    <h1>Katalog Pohon &amp; Bibit</h1>
+    <p class="lead">Adopsi pohon yang sudah tumbuh dari petani mitra, atau beli bibit untuk ditanam sendiri.</p>
+    <div class="bar">
+      <div class="tabs" id="tabs">
+        <button class="tab aktif" data-tab="semua">Semua</button>
+        <button class="tab" data-tab="pohon">🌳 Pohon</button>
+        <button class="tab" data-tab="bibit">🌱 Bibit</button>
+      </div>
+      <input id="kCari" type="search" placeholder="Cari nama atau jenis buah..." aria-label="Cari">
+      <select id="kSort" aria-label="Urutkan">
+        <option value="baru">Terbaru</option>
+        <option value="murah">Harga terendah</option>
+        <option value="mahal">Harga tertinggi</option>
+      </select>
+    </div>
+    <div class="grid" id="kGrid"></div>
+  </div>
+</div>
+
+<!-- ================= ADOPSI ================= -->
+<div id="v-adopsi" class="view" hidden>
+  <div class="container halaman">
+    <h1>Adopsi Sekarang</h1>
+    <p class="lead">Pilih pohon untuk diadopsi atau bibit untuk dikirim ke rumah Anda.</p>
+    <div id="noteLogin"></div>
+    <div class="layout-adopsi">
+      <form class="form" id="fAdopsi" novalidate>
+        <div class="seg" id="segTipe">
+          <label class="on"><input type="radio" name="tipe" value="pohon" checked>🌳 Adopsi Pohon</label>
+          <label><input type="radio" name="tipe" value="bibit">🌱 Beli Bibit</label>
+        </div>
+        <label class="l" for="fItem">Pilih produk</label>
+        <select id="fItem"></select>
+        <div id="rowQty" hidden><label class="l" for="fQty">Jumlah bibit</label><input type="number" id="fQty" min="1" value="1"></div>
+        <div id="rowNama"><label class="l" for="fNamaPohon">Beri nama pohon Anda (opsional)</label><input id="fNamaPohon" maxlength="30" placeholder="contoh: Si Merah"></div>
+        <div class="dua-kol">
+          <div><label class="l" for="fNama">Nama lengkap</label><input id="fNama" autocomplete="name"></div>
+          <div><label class="l" for="fHp">No. HP</label><input id="fHp" type="tel" placeholder="081234567890" autocomplete="tel"></div>
+        </div>
+        <label class="l" for="fAlamat">Alamat pengiriman buah / bibit</label>
+        <textarea id="fAlamat" rows="3"></textarea>
+        <div class="ringkas" id="fRingkas"></div>
+        <button class="btn btn-utama" type="submit" style="width:100%">Konfirmasi Adopsi</button>
+      </form>
+      <aside class="previu" id="previu"></aside>
+    </div>
+  </div>
+</div>
+
+<!-- ================= POHON SAYA ================= -->
+<div id="v-pohonku" class="view" hidden>
+  <div class="container halaman">
+    <h1>Pohon &amp; Pesanan Saya</h1>
+    <p class="lead">Pantau perkembangan pohon Anda setiap bulan. Tombol simulasi membantu memperlihatkan cara kerjanya saat presentasi.</p>
+    <div id="sayaIsi"></div>
+  </div>
+</div>
+
+<!-- ================= KELOLA ================= -->
+<div id="v-kelola" class="view" hidden>
+  <div class="container halaman">
+    <h1>Kelola Produk</h1>
+    <p class="lead">Khusus admin: tambah pohon atau bibit baru ke katalog. Perubahan tersimpan di Google Sheets (atau di browser ini pada mode demo).</p>
+    <form class="form" id="fBaru" novalidate>
+      <div class="seg" id="segBaru">
+        <label class="on"><input type="radio" name="btipe" value="pohon" checked>🌳 Tambah Pohon</label>
+        <label><input type="radio" name="btipe" value="bibit">🌱 Tambah Bibit</label>
+      </div>
+      <div class="dua-kol">
+        <div><label class="l" for="bNama">Nama produk</label><input id="bNama" maxlength="50" placeholder="contoh: Apel Rome Beauty"></div>
+        <div><label class="l" for="bJenis">Jenis buah</label><input id="bJenis" maxlength="30" placeholder="contoh: Apel"></div>
+        <div><label class="l" for="bEmoji">Ikon</label>
+          <select id="bEmoji"><option>🍎</option><option>🥭</option><option>🥑</option><option>🍊</option><option>🍈</option><option>🍐</option><option>🍋</option><option>🥥</option><option>🍇</option><option>🍑</option><option>🍌</option><option>🌳</option></select></div>
+        <div><label class="l" for="bHarga">Harga (Rp)</label><input id="bHarga" type="number" min="1000" step="1000" placeholder="500000"></div>
+        <div><label class="l" for="bStok" id="lStok">Jumlah slot pohon</label><input id="bStok" type="number" min="1" value="5"></div>
+        <div class="kolPohon"><label class="l" for="bLokasi">Lokasi kebun</label><input id="bLokasi" maxlength="40" placeholder="contoh: Batu, Malang"></div>
+        <div class="kolPohon"><label class="l" for="bPetani">Petani mitra</label><input id="bPetani" maxlength="40" placeholder="contoh: Pak Slamet"></div>
+        <div class="kolPohon"><label class="l" for="bBulan">Estimasi panen (bulan)</label><input id="bBulan" type="number" min="1" max="36" value="6"></div>
+        <div class="kolPohon"><label class="l" for="bKg">Perkiraan hasil (kg)</label><input id="bKg" type="number" min="1" value="20"></div>
+        <div class="kolBibit" hidden><label class="l" for="bTinggi">Tinggi bibit (cm)</label><input id="bTinggi" type="number" min="5" value="50"></div>
+      </div>
+      <label class="l" for="bDesk">Deskripsi</label>
+      <textarea id="bDesk" rows="3" maxlength="300"></textarea>
+      <br><button class="btn btn-hijau" type="submit">+ Simpan ke Katalog</button>
+    </form>
+    <h2 class="sec">Daftar Produk</h2>
+    <div class="scroll-x"><table class="tabel"><thead><tr><th>Produk</th><th>Tipe</th><th>Harga</th><th>Stok / Slot</th><th>Aksi</th></tr></thead><tbody id="kTabel"></tbody></table></div>
+    <br><button class="btn btn-abu btn-kecil" id="btnReset">Reset data demo</button>
+  </div>
+</div>
+
+<footer>© 2026 AdopsiPohon — Punya pohon sendiri, panen buah segarnya. · Data produk, petani, dan foto adalah contoh untuk demo. Akun Google hanya dipakai untuk masuk dan mencatat pesanan.</footer>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
